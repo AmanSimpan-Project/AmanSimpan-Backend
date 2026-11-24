@@ -22,23 +22,15 @@ class CategoryRepository implements CategoryRepositoryInterface
         return Category::find($categoryId);
     }
 
-    public function updateCategory(int $categoryId, array $newDetails)
+    public function updateCategory(Category $category, array $newDetails)
     {
-        $category = Category::find($categoryId);
-        if ($category) {
             $category->update($newDetails);
-            return $category;
-        }
-        return null;
+
+        return $category;
     }
 
-    public function deleteCategory(int $categoryId)
+    public function deleteCategory(Category $category)
     {
-        $category = Category::find($categoryId);
-        if ($category) {
-            $category->delete();
-            return true;
-        }
-        return false;
+        return $category->delete();
     }
 }

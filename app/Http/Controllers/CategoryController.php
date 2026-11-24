@@ -36,7 +36,7 @@ class CategoryController extends Controller
         ], 201);
     }
 
-    public function show(string $id)
+    public function show(int $id)
     {
         $category = $this->categoryService->getCategoryById($id);
 
@@ -52,17 +52,18 @@ class CategoryController extends Controller
         ], 200);
     }
 
-    public function update(CategoryRequest $request, string $id)
+    public function update(CategoryRequest $request, int $id)
     {
-        $category = $this->categoryService->getCategoryById($id);
+        $updatedCategory = $this->categoryService->updateCategory(
+            $id,
+            $request->validated()
+        );
 
-        if (!$category) {
+        if (!$updatedCategory) {
             return response()->json([
                 'message' => 'Kategori tidak ditemukan'
             ], 404);
         }
-
-        $updatedCategory = $this->categoryService->updateCategory($id, $request->validated());
 
         return response()->json([
             'message' => 'Kategori berhasil diperbarui',
@@ -70,17 +71,15 @@ class CategoryController extends Controller
         ], 200);
     }
 
-    public function destroy(string $id)
+    public function destroy(int $id)
     {
-        $category = $this->categoryService->getCategoryById($id);
+        $deleted = $this->categoryService->deleteCategory($id);
 
-        if (!$category) {
+        if (!$deleted) {
             return response()->json([
                 'message' => 'Kategori tidak ditemukan'
             ], 404);
         }
-
-        $this->categoryService->deleteCategory($id);
 
         return response()->json([
             'message' => 'Kategori berhasil dihapus'

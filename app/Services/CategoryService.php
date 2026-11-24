@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Contracts\Interfaces\CategoryRepositoryInterface;
+use Illuminate\Validation\ValidationException;
 
 class CategoryService
 {
@@ -30,11 +31,29 @@ class CategoryService
 
     public function updateCategory(int $categoryId, array $newDetails)
     {
-        return $this->categoryRepository->updateCategory($categoryId, $newDetails);
+        $category = $this->categoryRepository->getCategoryById($categoryId);
+
+        if (!$category) {
+            return null;
+        }
+
+        return $this->categoryRepository->updateCategory($category, $newDetails);
     }
 
     public function deleteCategory(int $categoryId)
     {
-        return $this->categoryRepository->deleteCategory($categoryId);
+        $category = $this->categoryRepository->getCategoryById($categoryId);
+
+        if (!$category) {
+            return false;
+        }
+
+        if ($category->articles()->exists()){
+            throw ValidationException::withMessages([
+                'category' => ['Kategori tidak dapat dihapus karena masih digunakan artikel.'],
+            ]);
+        }
+
+        return $this->categoryRepository->deleteCategory($category);
     }
 }

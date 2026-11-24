@@ -2,6 +2,8 @@
 
 namespace App\Contracts\Interfaces;
 
+use App\Models\Category;
+
 interface CategoryRepositoryInterface
 {
     public function getAllCategories();
@@ -10,7 +12,7 @@ interface CategoryRepositoryInterface
 
     public function getCategoryById(int $categoryId);
 
-    public function updateCategory(int $categoryId, array $newDetails);
+    public function updateCategory(Category $category, array $newDetails);
 
-    public function deleteCategory(int $categoryId);
+    public function deleteCategory(Category $category);
 }
