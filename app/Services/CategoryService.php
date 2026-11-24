@@ -31,7 +31,13 @@ class CategoryService
 
     public function updateCategory(int $categoryId, array $newDetails)
     {
-        return $this->categoryRepository->updateCategory($categoryId, $newDetails);
+        $category = $this->categoryRepository->getCategoryById($categoryId);
+
+        if (!$category) {
+            return null;
+        }
+
+        return $this->categoryRepository->updateCategory($category, $newDetails);
     }
 
     public function deleteCategory(int $categoryId)
@@ -48,6 +54,6 @@ class CategoryService
             ]);
         }
 
-        return $this->categoryRepository->deleteCategory($categoryId);
+        return $this->categoryRepository->deleteCategory($category);
     }
 }
