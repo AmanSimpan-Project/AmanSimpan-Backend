@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\LoginRequest;
+use App\Http\Requests\UpdateProfileRequest;
+use App\Http\Requests\ProfilePhotoRequest;
+use Illuminate\Support\Facades\Storage;
 use App\Services\AuthService;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
@@ -15,6 +18,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Throwable;
 use App\Http\Resources\RegisterResource;
 use App\Http\Resources\LoginResource;
+use App\Http\Resources\UserResource;
 
 class AuthController extends Controller
 {
@@ -114,5 +118,56 @@ class AuthController extends Controller
                 'message' => 'Logout gagal. Silakan coba lagi.',
             ], 500);
         }
+    }
+
+    public function profile(Request $request): JsonResponse
+    {
+        return response()->json([
+            'success' => true,
+            'message' => 'Berhasil mengambil profil pengguna.',
+            'data' => new UserResource($request->user()),
+        ], 200);
+    }
+
+    public function updateProfile(UpdateProfileRequest $request): JsonResponse
+    {
+        $user = $this->authService->updateProfile(
+            $request->user()->id,
+            $request->validated()
+        );
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pengguna tidak ditemukan.',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Profil berhasil diperbarui.',
+            'data' => new UserResource($user),
+        ], 200);
+    }
+
+    public function uploadProfilePhoto(ProfilePhotoRequest $request): JsonResponse
+    {
+        $user = $this->authService->updateProfilePhoto(
+            $request->user()->id,
+            $request->file('profile_photo')
+        );
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pengguna tidak ditemukan.',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Foto profil berhasil diperbarui.',
+            'data' => new UserResource($user),
+        ], 200);
     }
 }

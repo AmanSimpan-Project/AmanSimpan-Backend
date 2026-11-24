@@ -4,6 +4,9 @@ namespace App\Services;
 
 use App\Contracts\Interfaces\UserRepositoryInterface;
 use Illuminate\Support\Facades\Hash;
+use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use App\Enums\UserStatus;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -55,5 +58,34 @@ class AuthService
     public function logout($user)
     {
         $user->currentAccessToken()?->delete();
+    }
+
+    public function updateProfile(int $userId, array $data)
+    {
+        return $this->userRepository->updateProfile($userId, $data);
+    }
+
+    public function updateProfilePhoto(int $userId, UploadedFile $photo)
+    {
+        $user = $this->userRepository->findById($userId);
+
+        if (!$user) {
+            return null;
+        }
+
+        $path = $photo->store('profile-photos', 'public');
+
+        if (!$path) {
+            throw new \RuntimeException('Gagal menyimpan foto profil.');
+        }
+
+        // Hapus foto lama setelah foto baru berhasil disimpan
+        if ($user->profile_photo) {
+            Storage::disk('public')->delete($user->profile_photo);
+        }
+
+        return $this->userRepository->updateProfile($userId, [
+            'profile_photo' => $path,
+        ]);
     }
 }
