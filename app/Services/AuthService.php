@@ -4,6 +4,9 @@ namespace App\Services;
 
 use App\Contracts\Interfaces\UserRepositoryInterface;
 use Illuminate\Support\Facades\Hash;
+use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use App\Enums\UserStatus;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -55,5 +58,54 @@ class AuthService
     public function logout($user)
     {
         $user->currentAccessToken()?->delete();
+    }
+
+    public function updateProfile(int $userId, array $data)
+    {
+        return $this->userRepository->updateProfile($userId, $data);
+    }
+
+    public function updateProfilePhoto(int $userId, UploadedFile $photo)
+    {
+        $user = $this->userRepository->findById($userId);
+
+        if (!$user) {
+            return null;
+        }
+
+        $oldPhoto = $user->profile_photo;
+
+        // Simpan foto baru
+        $newPath = $photo->store('profile-photos', 'public');
+
+        if (!$newPath) {
+            throw new \RuntimeException('Gagal menyimpan foto profil.');
+        }
+
+        try {
+            // Perbarui path foto di database
+            $updatedUser = $this->userRepository->updateProfile(
+                $userId,
+                ['profile_photo' => $newPath]
+            );
+
+            if (!$updatedUser) {
+                throw new \RuntimeException(
+                    'Gagal memperbarui data foto profil.'
+                );
+            }
+        } catch (\Throwable $e) {
+            // Bersihkan foto baru jika update database gagal
+            Storage::disk('public')->delete($newPath);
+
+            throw $e;
+        }
+
+        // Hapus foto lama setelah database berhasil diperbarui
+        if ($oldPhoto) {
+            Storage::disk('public')->delete($oldPhoto);
+        }
+
+        return $updatedUser;
     }
 }

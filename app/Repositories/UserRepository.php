@@ -30,4 +30,22 @@ class UserRepository implements UserRepositoryInterface
 
         return $user;
     }
+
+    public function updateProfile(int $userId, array $data): ?User
+    {
+        $user = User::find($userId);
+
+        if (!$user) {
+            return null;
+        }
+
+        $user->update($data);
+
+        return $user->fresh();
+    }
+
+    public function findById(int $userId): ?User
+    {
+        return User::find($userId);
+    }
 }
