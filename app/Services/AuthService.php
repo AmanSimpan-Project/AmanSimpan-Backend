@@ -73,19 +73,39 @@ class AuthService
             return null;
         }
 
-        $path = $photo->store('profile-photos', 'public');
+        $oldPhoto = $user->profile_photo;
 
-        if (!$path) {
+        // Simpan foto baru
+        $newPath = $photo->store('profile-photos', 'public');
+
+        if (!$newPath) {
             throw new \RuntimeException('Gagal menyimpan foto profil.');
         }
 
-        // Hapus foto lama setelah foto baru berhasil disimpan
-        if ($user->profile_photo) {
-            Storage::disk('public')->delete($user->profile_photo);
+        try {
+            // Perbarui path foto di database
+            $updatedUser = $this->userRepository->updateProfile(
+                $userId,
+                ['profile_photo' => $newPath]
+            );
+
+            if (!$updatedUser) {
+                throw new \RuntimeException(
+                    'Gagal memperbarui data foto profil.'
+                );
+            }
+        } catch (\Throwable $e) {
+            // Bersihkan foto baru jika update database gagal
+            Storage::disk('public')->delete($newPath);
+
+            throw $e;
         }
 
-        return $this->userRepository->updateProfile($userId, [
-            'profile_photo' => $path,
-        ]);
+        // Hapus foto lama setelah database berhasil diperbarui
+        if ($oldPhoto) {
+            Storage::disk('public')->delete($oldPhoto);
+        }
+
+        return $updatedUser;
     }
 }
