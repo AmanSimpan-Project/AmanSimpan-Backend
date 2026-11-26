@@ -8,12 +8,16 @@ use App\Enums\ArticleStatus;
 class Article extends Model
 {
     protected $fillable = [
+        'user_id',
+        'category_id',
         'title',
         'content',
         'cover_image',
+        'status',
+        'published_at',
     ];
 
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'published_at' => 'datetime',
