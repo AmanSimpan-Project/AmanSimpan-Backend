@@ -13,15 +13,11 @@ class ArticleRequest extends FormRequest
 
     public function rules(): array
     {
-        $coverImageRules = $this->hasFile('cover_image')
-            ? ['nullable', 'image', 'max:2048']
-            : ['nullable', 'string', 'max:2048'];
-
         return [
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'title' => ['required', 'string', 'max:255'],
             'content' => ['required', 'string'],
-            'cover_image' => $coverImageRules,
+            'cover_image' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 }

@@ -6,7 +6,9 @@ use App\Http\Requests\ArticleRequest;
 use App\Http\Resources\ArticleResource;
 use App\Services\ArticleService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
+use Throwable;
 
 class ArticleController extends Controller
 {
@@ -30,15 +32,34 @@ class ArticleController extends Controller
     public function store(ArticleRequest $request): JsonResponse
     {
         $data = $request->validated();
+        $coverImagePath = null;
 
         if ($request->hasFile('cover_image')) {
-            $data['cover_image'] = $request->file('cover_image')
-                ->store('articles', 'public');
+            $coverImagePath = $request->file('cover_image')->store('articles', 'public');
+
+            if ($coverImagePath === false) {
+                throw new RuntimeException('Gagal menyimpan cover image.');
+            }
+
+            $data['cover_image'] = $coverImagePath;
         }
 
         $data['user_id'] = $request->user()->id;
 
-        $article = $this->articleService->createArticle($data);
+        try {
+            $article = $this->articleService->createArticle($data);
+        } catch (Throwable $exception) {
+            if ($coverImagePath !== null && ! Storage::disk('public')->delete($coverImagePath)) {
+                throw new RuntimeException(
+                    'Artikel gagal disimpan dan cover image gagal dihapus.',
+                    0,
+                    $exception
+                );
+            }
+
+            throw $exception;
+        }
+
         $article->load(['user', 'category']);
 
         return response()->json([
@@ -51,7 +72,7 @@ class ArticleController extends Controller
     {
         $article = $this->articleService->getArticleById((int) $id);
 
-        if (!$article) {
+        if (! $article) {
             return response()->json([
                 'message' => 'Artikel tidak ditemukan',
             ], 404);

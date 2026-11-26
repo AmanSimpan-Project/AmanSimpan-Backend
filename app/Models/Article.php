@@ -2,19 +2,16 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Enums\ArticleStatus;
+use Illuminate\Database\Eloquent\Model;
 
 class Article extends Model
 {
     protected $fillable = [
-        'user_id',
         'category_id',
         'title',
         'content',
         'cover_image',
-        'status',
-        'published_at',
     ];
 
     protected function casts(): array
