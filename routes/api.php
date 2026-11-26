@@ -14,6 +14,7 @@ Route::get('/articles', [ArticleController::class, 'index']);
 Route::get('/articles/{id}', [ArticleController::class, 'show']);
 
 Route::get('/categories', [CategoryController::class, 'index']);
+Route::get('/categories/search', [CategoryController::class, 'search']);
 Route::get('/categories/{id}', [CategoryController::class, 'show']);
 
 // diakses setelah login

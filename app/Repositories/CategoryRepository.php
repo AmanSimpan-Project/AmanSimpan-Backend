@@ -4,12 +4,13 @@ namespace App\Repositories;
 
 use App\Contracts\Interfaces\CategoryRepositoryInterface;
 use App\Models\Category;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class CategoryRepository implements CategoryRepositoryInterface
 {
-    public function getAllCategories()
+    public function getAllCategories(int $perPage = 10): LengthAwarePaginator
     {
-        return Category::all();
+        return Category::paginate($perPage)->withQueryString();
     }
 
     public function createCategory(array $categoryDetails)
@@ -24,7 +25,7 @@ class CategoryRepository implements CategoryRepositoryInterface
 
     public function updateCategory(Category $category, array $newDetails)
     {
-            $category->update($newDetails);
+        $category->update($newDetails);
 
         return $category;
     }
@@ -32,5 +33,12 @@ class CategoryRepository implements CategoryRepositoryInterface
     public function deleteCategory(Category $category)
     {
         return $category->delete();
+    }
+
+    public function searchCategories(string $search, int $perPage = 10): LengthAwarePaginator
+    {
+        return Category::where('name', 'like', '%' . $search . '%')
+            ->paginate($perPage)
+            ->withQueryString();
     }
 }
