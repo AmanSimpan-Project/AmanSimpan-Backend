@@ -14,9 +14,9 @@ class CategoryService
         $this->categoryRepository = $categoryRepository;
     }
 
-    public function getAllCategories()
+    public function getAllCategories(int $perPage = 10)
     {
-        return $this->categoryRepository->getAllCategories();
+        return $this->categoryRepository->getAllCategories($perPage);
     }
 
     public function createCategory(array $categoryDetails)
@@ -55,5 +55,10 @@ class CategoryService
         }
 
         return $this->categoryRepository->deleteCategory($category);
+    }
+
+    public function searchCategories(string $search, int $perPage = 10)
+    {
+        return $this->categoryRepository->searchCategories($search, $perPage);
     }
 }

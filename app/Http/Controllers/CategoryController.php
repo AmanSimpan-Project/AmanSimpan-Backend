@@ -15,12 +15,20 @@ class CategoryController extends Controller
         $this->categoryService = $categoryService;
     }
 
-    public function index()
+    public function index(CategoryRequest $request)
     {
-        $categories = $this->categoryService->getAllCategories();
+        $perPage = $request->validated()['per_page'] ?? 10;
+        $categories = $this->categoryService->getAllCategories($perPage);
+
         return response()->json([
             'message' => 'Berhasil mengambil data kategori',
-            'data' => CategoryResource::collection($categories)
+            'data' => CategoryResource::collection($categories)->resolve(),
+            'pagination' => [
+                'current_page' => $categories->currentPage(),
+                'per_page' => $categories->perPage(),
+                'total' => $categories->total(),
+                'last_page' => $categories->lastPage(),
+            ],
         ], 200);
     }
 
@@ -83,6 +91,28 @@ class CategoryController extends Controller
 
         return response()->json([
             'message' => 'Kategori berhasil dihapus'
+        ], 200);
+    }
+
+    public function search(CategoryRequest $request)
+    {
+        $validated = $request->validated();
+        $search = trim($validated['search'] ?? '');
+        $perPage = $validated['per_page'] ?? 10;
+
+        $categories = $search !== ''
+            ? $this->categoryService->searchCategories($search, $perPage)
+            : $this->categoryService->getAllCategories($perPage);
+
+        return response()->json([
+            'message' => 'Berhasil mengambil kategori',
+            'data' => CategoryResource::collection($categories)->resolve(),
+            'pagination' => [
+                'current_page' => $categories->currentPage(),
+                'per_page' => $categories->perPage(),
+                'total' => $categories->total(),
+                'last_page' => $categories->lastPage(),
+            ],
         ], 200);
     }
 }
