@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Contracts\Interfaces\CategoryRepositoryInterface;
 use App\Contracts\Interfaces\UserRepositoryInterface;
+use App\Contracts\Interfaces\ArticleRepositoryInterface;
+use App\Repositories\ArticleRepository;
 use App\Repositories\CategoryRepository;
 use App\Repositories\UserRepository;
 use Illuminate\Support\ServiceProvider;
@@ -23,6 +25,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             CategoryRepositoryInterface::class,
             CategoryRepository::class
+        );
+
+        $this->app->bind(
+            ArticleRepositoryInterface::class,
+            ArticleRepository::class
         );
     }
 
