@@ -97,13 +97,15 @@ class CategoryController extends Controller
     public function search(CategoryRequest $request)
     {
         $validated = $request->validated();
-        $search = trim($validated['search']);
+        $search = trim($validated['search'] ?? '');
         $perPage = $validated['per_page'] ?? 10;
 
-        $categories = $this->categoryService->searchCategories($search, $perPage);
+        $categories = $search !== ''
+            ? $this->categoryService->searchCategories($search, $perPage)
+            : $this->categoryService->getAllCategories($perPage);
 
         return response()->json([
-            'message' => 'Berhasil mencari kategori',
+            'message' => 'Berhasil mengambil kategori',
             'data' => CategoryResource::collection($categories)->resolve(),
             'pagination' => [
                 'current_page' => $categories->currentPage(),
