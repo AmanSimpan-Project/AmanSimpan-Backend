@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Contracts\Interfaces\ArticleRepositoryInterface;
+use App\Enums\ArticleStatus;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class ArticleService
 {
@@ -26,5 +28,29 @@ class ArticleService
     public function getArticleById(int $articleId)
     {
         return $this->articleRepository->getArticleById($articleId);
+    }
+
+    public function getPendingArticles(int $perPage = 10): LengthAwarePaginator
+    {
+        return $this->articleRepository->getPendingArticles($perPage);
+    }
+
+    public function getPendingArticleById(int $articleId)
+    {
+        return $this->articleRepository->getPendingArticleById($articleId);
+    }
+
+    public function moderateArticle(
+        int $articleId,
+        int $adminId,
+        ArticleStatus $status,
+        ?string $rejectionReason = null
+    ) {
+        return $this->articleRepository->moderateArticle(
+            $articleId,
+            $adminId,
+            $status,
+            $rejectionReason
+        );
     }
 }

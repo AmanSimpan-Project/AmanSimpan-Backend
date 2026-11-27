@@ -34,13 +34,14 @@ class UpdateProfileRequest extends FormRequest
             ],
             'current_password' => [
                 'required_with:new_password',
-                'string',
+                'current_password',
             ],
 
             'new_password' => [
                 'required_with:current_password',
                 'string',
                 'min:8',
+                'confirmed'
             ],
         ];
     }
@@ -57,8 +58,10 @@ class UpdateProfileRequest extends FormRequest
             'email.unique' => 'Email sudah digunakan.',
 
             'current_password.required_with' => 'Password saat ini wajib diisi.',
+            'current_password.current_password' => 'Password saat ini tidak sesuai.',
             'new_password.required_with' => 'Password baru wajib diisi.',
             'new_password.min' => 'Password baru minimal 8 karakter.',
+            'new_password.confirmed' => 'Konfirmasi password baru tidak cocok.',
         ];
     }
 }
