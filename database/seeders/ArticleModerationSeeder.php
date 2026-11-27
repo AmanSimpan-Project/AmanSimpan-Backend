@@ -37,18 +37,33 @@ class ArticleModerationSeeder extends Seeder
             ],
         ];
 
+        $created = 0;
+        $skipped = 0;
+
         foreach ($articles as $data) {
-            Article::create([
-                'user_id' => $user->id,
-                'category_id' => $category->id,
-                'title' => $data['title'],
-                'content' => $data['content'],
-                'status' => ArticleStatus::PENDING,
-                'published_at' => null,
-                'cover_image' => null,
-            ]);
+            $article = Article::firstOrCreate(
+                [
+                    'user_id' => $user->id,
+                    'title' => $data['title'],
+                ],
+                [
+                    'category_id' => $category->id,
+                    'content' => $data['content'],
+                    'status' => ArticleStatus::PENDING,
+                    'published_at' => null,
+                    'cover_image' => null,
+                ]
+            );
+
+            if ($article->wasRecentlyCreated) {
+                $created++;
+            } else {
+                $skipped++;
+            }
         }
 
-        $this->command->info('Artikel pending berhasil ditambahkan.');
+        $this->command->info(
+            "Seeder selesai. {$created} artikel ditambahkan, {$skipped} artikel dilewati."
+        );
     }
 }
