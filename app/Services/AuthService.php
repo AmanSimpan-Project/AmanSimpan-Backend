@@ -62,6 +62,27 @@ class AuthService
 
     public function updateProfile(int $userId, array $data)
     {
+        $user = $this->userRepository->findById($userId);
+
+        if (!$user) {
+            return null;
+        }
+
+        // Periksa password jika pengguna ingin menggantinya
+        if (isset($data['new_password'])) {
+            if (!Hash::check($data['current_password'], $user->password)) {
+                throw ValidationException::withMessages([
+                    'current_password' => ['Password saat ini tidak sesuai.']
+                ]);
+            }
+
+            // Pindahkan password baru ke kolom password
+            $data['password'] = $data['new_password'];
+
+            // Jangan simpan password saat ini atau nama field baru
+            unset($data['current_password'], $data['new_password']);
+        }
+
         return $this->userRepository->updateProfile($userId, $data);
     }
 
@@ -108,4 +129,45 @@ class AuthService
 
         return $updatedUser;
     }
+
+    public function deleteProfilePhoto(int $userId)
+    {
+        $user = $this->userRepository->findById($userId);
+
+        if (!$user) {
+            return null;
+        }
+
+        if (!$user->profile_photo) {
+            throw ValidationException::withMessages([
+                'profile_photo' => ['Pengguna belum memiliki foto profil.']
+            ]);
+        }
+
+        $oldPhoto = $user->profile_photo;
+
+        // Perbarui database terlebih dahulu
+        $updatedUser = $this->userRepository->updateProfile(
+            $userId,
+            ['profile_photo' => null]
+        );
+
+        if (!$updatedUser) {
+            throw new \RuntimeException(
+                'Gagal menghapus foto profil dari database.'
+            );
+        }
+
+        // Hapus file setelah database berhasil diperbarui
+        $deleted = Storage::disk('public')->delete($oldPhoto);
+
+        if (!$deleted) {
+            throw new \RuntimeException(
+                'Foto profil gagal dihapus dari penyimpanan.'
+            );
+        }
+
+        return $updatedUser;
+    }
+
 }

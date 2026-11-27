@@ -170,4 +170,24 @@ class AuthController extends Controller
             'data' => new UserResource($user),
         ], 200);
     }
+
+    public function deleteProfilePhoto(Request $request): JsonResponse
+    {
+        $user = $this->authService->deleteProfilePhoto(
+            $request->user()->id
+        );
+
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pengguna tidak ditemukan.',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Foto profil berhasil dihapus.',
+        ], 200);
+    }
+
 }

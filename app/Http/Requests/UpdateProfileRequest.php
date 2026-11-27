@@ -21,16 +21,26 @@ class UpdateProfileRequest extends FormRequest
 
         return [
             'username' => [
-                'required',
+                'sometimes',
                 'string',
                 'max:255',
                 Rule::unique('users', 'username')->ignore($user->id),
             ],
             'email' => [
-                'required',
+                'sometimes',
                 'email',
                 'max:255',
                 Rule::unique('users', 'email')->ignore($user->id),
+            ],
+            'current_password' => [
+                'required_with:new_password',
+                'string',
+            ],
+
+            'new_password' => [
+                'required_with:current_password',
+                'string',
+                'min:8',
             ],
         ];
     }
@@ -38,15 +48,17 @@ class UpdateProfileRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'username.required' => 'Username wajib diisi.',
             'username.string' => 'Username harus berupa teks.',
             'username.max' => 'Username maksimal 255 karakter.',
             'username.unique' => 'Username sudah digunakan.',
 
-            'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
             'email.max' => 'Email maksimal 255 karakter.',
             'email.unique' => 'Email sudah digunakan.',
+
+            'current_password.required_with' => 'Password saat ini wajib diisi.',
+            'new_password.required_with' => 'Password baru wajib diisi.',
+            'new_password.min' => 'Password baru minimal 8 karakter.',
         ];
     }
 }
