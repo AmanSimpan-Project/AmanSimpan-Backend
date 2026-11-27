@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Storage;
 use Mockery\MockInterface;
 use RuntimeException;
 use Tests\TestCase;
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
 
 class ArticleApiTest extends TestCase
 {
@@ -110,7 +112,14 @@ class ArticleApiTest extends TestCase
             'email' => 'author@example.com',
             'password' => 'password',
         ]);
-        $category = Category::create(['name' => 'Berita']);
+
+        $user->role = UserRole::USER;
+        $user->status = UserStatus::ACTIVE;
+        $user->save();
+
+        $category = Category::create([
+            'name' => 'Berita',
+        ]);
 
         return [$user, $category];
     }
