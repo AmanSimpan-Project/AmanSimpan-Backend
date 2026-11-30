@@ -6,6 +6,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\UserManagementController;
 use App\Http\Controllers\AdminArticleController;
+use App\Http\Controllers\DashboardController;
 
 // tanpa login
 Route::post('/register', [AuthController::class, 'register']);
@@ -26,6 +27,9 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // khusus Admin
     Route::middleware('role:admin')->group(function () {
+        Route::get('/dashboard/admin', [DashboardController::class, 'index']);
+
+        // kategori
         Route::post('/categories', [CategoryController::class, 'store']);
         Route::put('/categories/{id}', [CategoryController::class, 'update']);
         Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);
@@ -44,6 +48,8 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // khusus user
      Route::middleware('role:user')->group(function () {
+        Route::get('/dashboard/user', [DashboardController::class, 'user']);
+
         Route::post('/articles', [ArticleController::class, 'store']);
     });
 
