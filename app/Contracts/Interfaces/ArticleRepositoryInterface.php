@@ -3,16 +3,20 @@
 namespace App\Contracts\Interfaces;
 
 use App\Enums\ArticleStatus;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 interface ArticleRepositoryInterface
 {
-    public function getAllArticles();
+    public function getAllArticles(
+        ?string $search = null,
+        ?int $categoryId = null
+    ): LengthAwarePaginator;
 
     public function createArticle(array $articleDetails);
 
     public function getArticleById(int $articleId);
 
-    public function getArticlesByUserId(int $userId);
+    public function getArticlesByUserId(int $userId): LengthAwarePaginator;
 
     public function getUserArticleById(int $articleId, int $userId);
 
