@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Contracts\Interfaces\ArticleRepositoryInterface;
 use App\Enums\ArticleStatus;
+use App\Models\Article;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class ArticleService
@@ -15,32 +16,37 @@ class ArticleService
         $this->articleRepository = $articleRepository;
     }
 
-    public function getAllArticles()
-    {
-        return $this->articleRepository->getAllArticles();
+    public function getAllArticles(
+        ?string $search = null,
+        ?int $categoryId = null
+    ): LengthAwarePaginator {
+        return $this->articleRepository->getAllArticles(
+            $search,
+            $categoryId
+        );
     }
 
-    public function createArticle(array $articleDetails)
+    public function createArticle(array $articleDetails): Article
     {
         return $this->articleRepository->createArticle($articleDetails);
     }
 
-    public function getArticleById(int $articleId)
+    public function getArticleById(int $articleId): ?Article
     {
         return $this->articleRepository->getArticleById($articleId);
     }
 
-    public function getArticlesByUserId(int $userId)
+    public function getArticlesByUserId(int $userId): LengthAwarePaginator
     {
         return $this->articleRepository->getArticlesByUserId($userId);
     }
 
-    public function getUserArticleById(int $articleId, int $userId)
+    public function getUserArticleById(int $articleId, int $userId): ?Article
     {
         return $this->articleRepository->getUserArticleById($articleId, $userId);
     }
 
-    public function getArticleForOwnershipCheck(int $articleId)
+    public function getArticleForOwnershipCheck(int $articleId): ?Article
     {
         return $this->articleRepository->getArticleForOwnershipCheck($articleId);
     }
@@ -49,7 +55,7 @@ class ArticleService
         int $articleId,
         int $userId,
         array $articleDetails
-    ) {
+    ): ?Article {
         return $this->articleRepository->updateRejectedArticle(
             $articleId,
             $userId,
@@ -67,7 +73,7 @@ class ArticleService
         return $this->articleRepository->getPendingArticles($perPage);
     }
 
-    public function getPendingArticleById(int $articleId)
+    public function getPendingArticleById(int $articleId): ?Article
     {
         return $this->articleRepository->getPendingArticleById($articleId);
     }
@@ -77,7 +83,7 @@ class ArticleService
         int $adminId,
         ArticleStatus $status,
         ?string $rejectionReason = null
-    ) {
+    ): ?Article {
         return $this->articleRepository->moderateArticle(
             $articleId,
             $adminId,

@@ -11,6 +11,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Throwable;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class ArticleController extends Controller
 {
@@ -21,14 +24,46 @@ class ArticleController extends Controller
         $this->articleService = $articleService;
     }
 
-    public function index(): JsonResponse
-    {
-        $articles = $this->articleService->getAllArticles();
-
+    private function paginatedArticleResponse(
+        LengthAwarePaginator $articles,
+        string $message
+    ): JsonResponse {
         return response()->json([
-            'message' => 'Berhasil mengambil daftar artikel',
-            'data' => ArticleResource::collection($articles),
-        ], 200);
+            'message' => $message,
+            'data' => ArticleResource::collection($articles)->resolve(),
+            'meta' => [
+                'current_page' => $articles->currentPage(),
+                'last_page' => $articles->lastPage(),
+                'per_page' => $articles->perPage(),
+                'total' => $articles->total(),
+                'from' => $articles->firstItem(),
+                'to' => $articles->lastItem(),
+            ],
+            'links' => [
+                'first' => $articles->url(1),
+                'last' => $articles->url($articles->lastPage()),
+                'prev' => $articles->previousPageUrl(),
+                'next' => $articles->nextPageUrl(),
+            ],
+        ]);
+    }
+
+    public function index(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+        ]);
+
+        $articles = $this->articleService->getAllArticles(
+            $validated['search'] ?? null,
+            $validated['category_id'] ?? null
+        );
+
+        return $this->paginatedArticleResponse(
+            $articles,
+            'Berhasil mengambil daftar artikel'
+        );
     }
 
     public function store(ArticleRequest $request): JsonResponse
@@ -86,23 +121,23 @@ class ArticleController extends Controller
         ], 200);
     }
 
-    public function mine(): JsonResponse
+    public function mine(Request $request): JsonResponse
     {
         $articles = $this->articleService->getArticlesByUserId(
-            request()->user()->id
+            $request->user()->id
         );
 
-        return response()->json([
-            'message' => 'Berhasil mengambil daftar artikel milik pengguna',
-            'data' => ArticleResource::collection($articles)->resolve(),
-        ], 200);
+        return $this->paginatedArticleResponse(
+            $articles,
+            'Berhasil mengambil daftar artikel milik pengguna'
+        );
     }
 
-    public function myShow(string $id): JsonResponse
+    public function myShow(string $id, Request $request): JsonResponse
     {
         $article = $this->articleService->getUserArticleById(
             (int) $id,
-            request()->user()->id
+            $request->user()->id
         );
 
         if (!$article) {
@@ -204,9 +239,9 @@ class ArticleController extends Controller
         ], 200);
     }
 
-    public function destroy(string $id): JsonResponse
+    public function destroy(string $id, Request $request): JsonResponse
     {
-        $userId = request()->user()->id;
+        $userId = $request->user()->id;
         $article = $this->articleService->getUserArticleById((int) $id, $userId);
 
         if (!$article) {
@@ -231,8 +266,11 @@ class ArticleController extends Controller
             ], 500);
         }
 
-        if ($coverImage) {
-            Storage::disk('public')->delete($coverImage);
+        if ($coverImage && !Storage::disk('public')->delete($coverImage)) {
+            Log::warning('Gagal menghapus cover image artikel.', [
+                'article_id' => $id,
+                'cover_image' => $coverImage,
+            ]);
         }
 
         return response()->json([

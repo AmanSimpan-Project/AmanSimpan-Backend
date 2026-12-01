@@ -10,15 +10,27 @@ use Illuminate\Support\Facades\DB;
 
 class ArticleRepository implements ArticleRepositoryInterface
 {
-    public function getAllArticles()
-    {
+    public function getAllArticles(
+        ?string $search = null,
+        ?int $categoryId = null
+    ): LengthAwarePaginator {
         return Article::with(['user', 'category'])
             ->where('status', ArticleStatus::PUBLISHED->value)
+            ->when($search, function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('title', 'like', "%{$search}%")
+                        ->orWhere('content', 'like', "%{$search}%");
+                });
+            })
+            ->when($categoryId, function ($query) use ($categoryId) {
+                $query->where('category_id', $categoryId);
+            })
             ->latest()
-            ->get();
+            ->paginate(9)
+            ->withQueryString();
     }
 
-    public function createArticle(array $articleDetails)
+    public function createArticle(array $articleDetails): Article
     {
         $userId = $articleDetails['user_id'] ?? null;
         unset($articleDetails['user_id']);
@@ -34,19 +46,19 @@ class ArticleRepository implements ArticleRepositoryInterface
         return $article;
     }
 
-    public function getArticleById(int $articleId)
+    public function getArticleById(int $articleId): ?Article
     {
         return Article::with(['user', 'category'])
             ->where('status', ArticleStatus::PUBLISHED->value)
             ->find($articleId);
     }
 
-    public function getArticlesByUserId(int $userId)
+    public function getArticlesByUserId(int $userId): LengthAwarePaginator
     {
         return Article::with(['user', 'category', 'statusHistories'])
             ->where('user_id', $userId)
             ->latest()
-            ->get();
+            ->paginate(5);
     }
 
     public function getUserArticleById(int $articleId, int $userId): ?Article
@@ -58,7 +70,7 @@ class ArticleRepository implements ArticleRepositoryInterface
 
     public function getArticleForOwnershipCheck(int $articleId): ?Article
     {
-        return Article::with(['user', 'category'])->find($articleId);
+        return Article::find($articleId);
     }
 
     public function updateRejectedArticle(
@@ -75,7 +87,6 @@ class ArticleRepository implements ArticleRepositoryInterface
             if (!$article) {
                 return null;
             }
-
             $article->fill($articleDetails);
             $article->status = ArticleStatus::PENDING;
             $article->published_at = null;
@@ -92,15 +103,17 @@ class ArticleRepository implements ArticleRepositoryInterface
 
     public function deleteUserArticle(int $articleId, int $userId): bool
     {
-        $article = Article::where('user_id', $userId)
-            ->lockForUpdate()
-            ->find($articleId);
+        return DB::transaction(function () use ($articleId, $userId) {
+            $article = Article::where('user_id', $userId)
+                ->lockForUpdate()
+                ->find($articleId);
 
-        if (!$article) {
-            return false;
-        }
+            if (!$article) {
+                return false;
+            }
 
-        return (bool) $article->delete();
+            return (bool) $article->delete();
+        });
     }
 
     public function getPendingArticles(int $perPage = 10): LengthAwarePaginator

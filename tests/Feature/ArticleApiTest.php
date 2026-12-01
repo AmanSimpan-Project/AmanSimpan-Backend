@@ -139,7 +139,7 @@ class ArticleApiTest extends TestCase
         $article = $this->createArticle($user, $category, ArticleStatus::REJECTED);
 
         $this->actingAs($user)
-            ->patchJson("/api/articles/{$article->id}", [
+            ->patchJson("/api/articles/{$article->id}/resubmit", [
                 'title' => 'Judul artikel diperbaiki',
                 'content' => 'Isi artikel telah diperbaiki',
                 'category_id' => $category->id,
@@ -167,7 +167,7 @@ class ArticleApiTest extends TestCase
         $article = $this->createArticle($user, $category, ArticleStatus::PUBLISHED);
 
         $this->actingAs($user)
-            ->patchJson("/api/articles/{$article->id}", [
+            ->patchJson("/api/articles/{$article->id}/resubmit", [
                 'title' => 'Tidak boleh diubah',
             ])
             ->assertUnprocessable();

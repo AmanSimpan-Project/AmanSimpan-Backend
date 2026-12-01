@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Enums\ArticleStatus;
 
 class ArticleStatusHistory extends Model
 {
@@ -11,6 +12,13 @@ class ArticleStatusHistory extends Model
         'status',
         'rejection_reason',
     ];
+
+    protected function casts(): array
+        {
+            return [
+                'status' => ArticleStatus::class,
+            ];
+        }
 
     public function article()
     {
