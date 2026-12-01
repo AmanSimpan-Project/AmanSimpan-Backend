@@ -41,6 +41,68 @@ class ArticleRepository implements ArticleRepositoryInterface
             ->find($articleId);
     }
 
+    public function getArticlesByUserId(int $userId)
+    {
+        return Article::with(['user', 'category', 'statusHistories'])
+            ->where('user_id', $userId)
+            ->latest()
+            ->get();
+    }
+
+    public function getUserArticleById(int $articleId, int $userId): ?Article
+    {
+        return Article::with(['user', 'category', 'statusHistories'])
+            ->where('user_id', $userId)
+            ->find($articleId);
+    }
+
+    public function getArticleForOwnershipCheck(int $articleId): ?Article
+    {
+        return Article::with(['user', 'category'])->find($articleId);
+    }
+
+    public function updateRejectedArticle(
+        int $articleId,
+        int $userId,
+        array $articleDetails
+    ): ?Article {
+        return DB::transaction(function () use ($articleId, $userId, $articleDetails) {
+            $article = Article::where('user_id', $userId)
+                ->where('status', ArticleStatus::REJECTED->value)
+                ->lockForUpdate()
+                ->find($articleId);
+
+            if (!$article) {
+                return null;
+            }
+
+            $article->fill($articleDetails);
+            $article->status = ArticleStatus::PENDING;
+            $article->published_at = null;
+            $article->save();
+
+            $article->statusHistories()->create([
+                'status' => ArticleStatus::PENDING->value,
+                'rejection_reason' => null,
+            ]);
+
+            return $article->load(['user', 'category', 'statusHistories']);
+        });
+    }
+
+    public function deleteUserArticle(int $articleId, int $userId): bool
+    {
+        $article = Article::where('user_id', $userId)
+            ->lockForUpdate()
+            ->find($articleId);
+
+        if (!$article) {
+            return false;
+        }
+
+        return (bool) $article->delete();
+    }
+
     public function getPendingArticles(int $perPage = 10): LengthAwarePaginator
     {
         return Article::with(['user', 'category'])
