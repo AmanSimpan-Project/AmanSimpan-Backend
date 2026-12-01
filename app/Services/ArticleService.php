@@ -30,6 +30,38 @@ class ArticleService
         return $this->articleRepository->getArticleById($articleId);
     }
 
+    public function getArticlesByUserId(int $userId)
+    {
+        return $this->articleRepository->getArticlesByUserId($userId);
+    }
+
+    public function getUserArticleById(int $articleId, int $userId)
+    {
+        return $this->articleRepository->getUserArticleById($articleId, $userId);
+    }
+
+    public function getArticleForOwnershipCheck(int $articleId)
+    {
+        return $this->articleRepository->getArticleForOwnershipCheck($articleId);
+    }
+
+    public function updateRejectedArticle(
+        int $articleId,
+        int $userId,
+        array $articleDetails
+    ) {
+        return $this->articleRepository->updateRejectedArticle(
+            $articleId,
+            $userId,
+            $articleDetails
+        );
+    }
+
+    public function deleteUserArticle(int $articleId, int $userId): bool
+    {
+        return $this->articleRepository->deleteUserArticle($articleId, $userId);
+    }
+
     public function getPendingArticles(int $perPage = 10): LengthAwarePaginator
     {
         return $this->articleRepository->getPendingArticles($perPage);

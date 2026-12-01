@@ -6,7 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class ArticleStatusHistory extends Model
 {
-     protected $fillable = [
+    protected $fillable = [
+        'admin_id',
+        'status',
         'rejection_reason',
     ];
 

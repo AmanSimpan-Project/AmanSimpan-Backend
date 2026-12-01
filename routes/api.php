@@ -6,7 +6,6 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\UserManagementController;
 use App\Http\Controllers\AdminArticleController;
-use App\Http\Controllers\DashboardController;
 
 // tanpa login
 Route::post('/register', [AuthController::class, 'register']);
@@ -27,9 +26,6 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // khusus Admin
     Route::middleware('role:admin')->group(function () {
-        Route::get('/dashboard/admin', [DashboardController::class, 'index']);
-
-        // kategori
         Route::post('/categories', [CategoryController::class, 'store']);
         Route::put('/categories/{id}', [CategoryController::class, 'update']);
         Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);
@@ -47,13 +43,20 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     // khusus user
-     Route::middleware('role:user')->group(function () {
-        Route::get('/dashboard/user', [DashboardController::class, 'user']);
-
+    Route::middleware('role:user')->group(function () {
         Route::post('/articles', [ArticleController::class, 'store']);
+        Route::get('/articles/mine', [ArticleController::class, 'mine']);
+        Route::get('/articles/mine/{id}', [ArticleController::class, 'myShow']);
+        Route::get('/articles/my', [ArticleController::class, 'mine']);
+        Route::get('/articles/my/{id}', [ArticleController::class, 'myShow']);
+        Route::put('/articles/{id}', [ArticleController::class, 'update']);
+        Route::patch('/articles/{id}', [ArticleController::class, 'update']);
+        Route::patch('/articles/{id}/resubmit', [ArticleController::class, 'update']);
+        Route::delete('/articles/{id}', [ArticleController::class, 'destroy']);
     });
-
-    Route::get('/articles', [ArticleController::class, 'index']);
-    Route::get('/articles/{id}', [ArticleController::class, 'show']);
 });
+
+// artikel publik
+Route::get('/articles', [ArticleController::class, 'index']);
+Route::get('/articles/{id}', [ArticleController::class, 'show']);
 

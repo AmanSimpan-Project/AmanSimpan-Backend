@@ -16,6 +16,13 @@ class ArticleResource extends JsonResource
             'cover_image' => $this->cover_image,
             'status' => $this->status?->value ?? $this->status,
             'published_at' => $this->published_at,
+            'rejection_reason' => $this->whenLoaded('statusHistories', function () {
+                $history = $this->statusHistories
+                    ->sortByDesc('created_at')
+                    ->firstWhere('status', 'rejected');
+
+                return $history?->rejection_reason;
+            }),
             'category' => $this->whenLoaded('category', function () {
                 return [
                     'id' => $this->category->id,
