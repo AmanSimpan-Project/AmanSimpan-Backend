@@ -41,4 +41,11 @@ interface ArticleRepositoryInterface
         ?string $rejectionReason = null
     );
 
+    public function getLatestPublishedArticles(int $limit = 3);
+
+    public function getOtherPublishedArticles(
+        int $excludeId,
+        int $limit = 3
+    );
+
 }

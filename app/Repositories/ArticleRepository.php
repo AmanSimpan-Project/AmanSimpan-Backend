@@ -178,4 +178,26 @@ class ArticleRepository implements ArticleRepositoryInterface
         });
     }
 
+    public function getLatestPublishedArticles(int $limit = 3)
+    {
+        return Article::with(['user', 'category'])
+            ->where('status', ArticleStatus::PUBLISHED->value)
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function getOtherPublishedArticles(
+        int $excludeId,
+        int $limit = 3
+    ) {
+        return Article::with(['user', 'category'])
+            ->where('status', ArticleStatus::PUBLISHED->value)
+            ->where('id', '!=', $excludeId)
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->limit($limit)
+            ->get();
+    }
 }

@@ -7,6 +7,7 @@ use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\UserManagementController;
 use App\Http\Controllers\AdminArticleController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HomeController;
 
 // tanpa login
 Route::post('/register', [AuthController::class, 'register']);
@@ -63,6 +64,7 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 // artikel publik
+Route::get('/home', [HomeController::class, 'index']);
 Route::get('/articles', [ArticleController::class, 'index']);
 Route::get('/articles/{id}', [ArticleController::class, 'show']);
 
