@@ -91,4 +91,18 @@ class ArticleService
             $rejectionReason
         );
     }
+
+    public function getLatestPublishedArticles(int $limit = 3)
+    {
+        return $this->articleRepository
+            ->getLatestPublishedArticles($limit);
+    }
+
+    public function getOtherPublishedArticles(
+        int $excludeId,
+        int $limit = 3
+    ) {
+        return $this->articleRepository
+            ->getOtherPublishedArticles($excludeId, $limit);
+    }
 }

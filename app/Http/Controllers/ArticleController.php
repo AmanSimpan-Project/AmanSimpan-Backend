@@ -109,18 +109,24 @@ class ArticleController extends Controller
     {
         $article = $this->articleService->getArticleById((int) $id);
 
-        if (! $article) {
+        if (!$article) {
             return response()->json([
                 'message' => 'Artikel tidak ditemukan',
             ], 404);
         }
 
+        $otherArticles = $this->articleService
+            ->getOtherPublishedArticles($article->id, 3);
+
         return response()->json([
             'message' => 'Berhasil mengambil detail artikel',
             'data' => new ArticleResource($article),
+            'other_articles' => ArticleResource::collection(
+                $otherArticles
+            )->resolve(),
         ], 200);
     }
-
+    
     public function mine(Request $request): JsonResponse
     {
         $articles = $this->articleService->getArticlesByUserId(
